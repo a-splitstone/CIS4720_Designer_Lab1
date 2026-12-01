@@ -32,7 +32,6 @@ create database if not exists tutoring_db;
 -- switch into it, so everything below lands in the right place.
 use tutoring_db;
 
-
 -- ======================================================================
 -- THE SPREADSHEET. One row per tutoring session. Look at the students
 -- column: every student who came is crammed into one cell.
@@ -121,7 +120,7 @@ INSERT INTO tutoring_1nf VALUES (105, '2026-09-17', 'LIB 110', 503, 'Priya Shah'
 INSERT INTO tutoring_1nf VALUES (105, '2026-09-17', 'LIB 110', 503, 'Priya Shah', 'priya.shah@tutor.edu', 'CIS 2000', 'Information Systems', 1004, 'Dev Patel', 'Biology', 4);
 INSERT INTO tutoring_1nf VALUES (106, '2026-09-22', 'LIB 114', 501, 'Maya Chen', 'maya.chen@tutor.edu', 'CIS 2000', 'Information Systems', 1001, 'Ana Lopez', 'CIS', 5);
 
---counts all the inserts into the table. Then takes the student name and counts as sessions
+-- counts all the inserts into the table. Then takes the student name and counts as sessions
 -- groups by student name and orders by that
 SELECT * from tutoring_1nf;
 SELECT student_name, count (*) AS sessions
@@ -136,7 +135,7 @@ ORDER BY student_name;
 CREATE table anomaly_copy AS
 SELECT * FROM tutoring_1nf;
 
---checks copy has 11 rows
+-- checks copy has 11 rows
 SELECT COUNT(*) FROM anomaly_copy;
 
 
@@ -155,7 +154,7 @@ SELECT DISTINCT tutor_id, tutor_name, tutor_email
 FROM anomaly_copy
 WHERE tutor_id = 501;
 
---her email exists in multiple instance but only one is changed where session_id =
+-- her email exists in multiple instance but only one is changed where session_id =
 
 -- =================================================================
 -- STEP 7. The insert problem
@@ -163,9 +162,9 @@ WHERE tutor_id = 501;
 -- Write the INSERT. Copy the error into a comment.
 -- =================================================================
 
---session_id doesn't have the default variable. session_id and student_id for the key so both
+-- session_id doesn't have the default variable. session_id and student_id for the key so both
 -- are needed.
-INSERT INTO anomaly_copy (course_code, course_title) VALUES ("CIS 4720", "Database Management");
+-- INSERT INTO anomaly_copy (course_code, course_title) VALUES ("CIS 4720", "Database Management");
 
 
 -- =================================================================
@@ -175,12 +174,12 @@ INSERT INTO anomaly_copy (course_code, course_title) VALUES ("CIS 4720", "Databa
 -- =================================================================
 
 -- session 103 was a mistake and this deletes it
---DELETE FROM anomaly_copy where session_id = 103;
+DELETE FROM anomaly_copy where session_id = 103;
 
---this shows that it was deleted
+-- this shows that it was deleted
 SELECT DISTINCT course_code, course_title
 FROM anomaly_copy
-ORDER BY course_code
+ORDER BY course_code;
 
 
 -- =================================================================
@@ -189,8 +188,8 @@ ORDER BY course_code
 -- Answer in comments. Use the template in the handout.
 -- =================================================================
 
---student_id determines the student name so each student_id has a distinct
---name and each student has a distinct major
+-- student_id determines the student name so each student_id has a distinct
+-- name and each student has a distinct major
 -- each student_id has exactly one name and one major. every count is 1
 SELECT student_id,
 COUNT(DISTINCT student_name) AS names,
@@ -234,20 +233,20 @@ student_name VARCHAR(40) NOT NULL,
 student_major VARCHAR(30)
 );
 
---one row per tutor, the eail can't be shared
+-- one row per tutor, the eail can't be shared
 CREATE TABLE tutor (
     tutor_id    INT PRIMARY KEY,
     tutor_name  VARCHAR(40) NOT NULL,
     tutor_email VARCHAR(60) UNIQUE
 );
 
---one row per course
+-- one row per course
 CREATE TABLE course (
     course_code VARCHAR(10) PRIMARY KEY,
     course_title    VARCHAR(40) NOT NULL
 );
 
---one row per session that points at the tutor and course
+-- one row per session that points at the tutor and course
 CREATE TABLE session ( 
     session_id  INT PRIMARY KEY,
     session_date    DATE NOT NULL,
@@ -258,7 +257,7 @@ CREATE TABLE session (
     FOREIGN KEY (course_code) REFERENCES course(course_code)
 );
 
---the bridge, not to Terebitha, but between students and sessions. The key connects
+-- the bridge, not to Terebitha, but between students and sessions. The key connects
 
 CREATE TABLE attendance(
     session_id  INT NOT NULL,
@@ -276,47 +275,47 @@ show full tables;
 -- =================================================================
 
 -- each table loaded from tutoring_1nf. DISTINCT removes repeats
---INSERT can take its rows from a SELECT instead of a VALUES list
+-- INSERT can take its rows from a SELECT instead of a VALUES list
 
 INSERT INTO student (student_id, student_name, student_major)
 SELECT DISTINCT student_id, student_name, student_major
 FROM tutoring_1nf;
 
---returns 5 rows
+-- returns 5 rows
 SELECT * 
-FROM student
+FROM student;
 
 INSERT INTO tutor (tutor_id, tutor_name, tutor_email)
 SELECT DISTINCT tutor_id, tutor_name, tutor_email
 FROM tutoring_1nf;
 
---I am just putting these for me so I can see before and after
---returns 3 rows
+-- I am just putting these for me so I can see before and after
+-- returns 3 rows
 SELECT *
-FROM tutor
+FROM tutor;
 
 INSERT INTO course (course_code, course_title)
 SELECT DISTINCT course_code, course_title
 FROM tutoring_1nf;
---returns 3 rows
+-- returns 3 rows
 SELECT *
-FROM course
+FROM course;
 
---WHY is session colored differently that course or tutor above????
+-- WHY is session colored differently that course or tutor above????
 INSERT INTO session (session_id, session_date, room, tutor_id, course_code)
 SELECT DISTINCT session_id, session_date, room, tutor_id, course_code
 FROM tutoring_1nf;
---returns 6 rows
+-- returns 6 rows
 SELECT *
-FROM session
+FROM session;
 
---no DISTINCT NEEDED
+-- no DISTINCT NEEDED
 INSERT INTO attendance (session_id, student_id, rating)
 SELECT session_id, student_id, rating
 FROM tutoring_1nf;
 
 SELECT *
-FROM attendance
+FROM attendance;
 -- =================================================================
 -- STEP 12. Put the spreadsheet back together
 --
@@ -351,7 +350,7 @@ SELECT * FROM tutoring_rebuilt;
 -- =================================================================
 
 -- updates maya's email in the tutor table. one row changes in tutor table and the rebuilt
---show the new email
+-- show the new email
 UPDATE tutor 
 SET tutor_email = 'maya.chen@campus.edu' 
 WHERE tutor_id = 501;
@@ -361,12 +360,12 @@ SELECT DISTINCT tutor_email
 FROM tutoring_rebuilt
 WHERE tutor_id = 501;
 
---a new course can be added without a tutoring session because courses are stored in
+-- a new course can be added without a tutoring session because courses are stored in
 -- their own table
 INSERT INTO course (course_code, course_title) VALUES ("CIS 4720", "Database Management");
 
 -- cannot delete or update a parent row: a fk contraint fails
-DELETE FROM session where session_id = 103;
+-- DELETE FROM session where session_id = 103;
 -- =================================================================
 -- STEP 14 and 15. Push to GitHub and submit the URL
 --
@@ -375,3 +374,8 @@ DELETE FROM session where session_id = 103;
 
 -- your comment goes here
 -- your statements go here
+
+-- Check whether session 103 still exists in the copy.
+
+-- Check the number of records created by the full lab.
+-- Verify the final changes in the test database.
