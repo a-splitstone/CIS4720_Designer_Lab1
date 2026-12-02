@@ -25,7 +25,7 @@
 
 -- every schema on this server. tutoring_db will not be in the list yet.
 show databases;
-
+drop database if exists tutoring_db;
 -- make yours. IF NOT EXISTS means it is safe to run twice.
 create database if not exists tutoring_db;
 
@@ -37,7 +37,7 @@ use tutoring_db;
 -- column: every student who came is crammed into one cell.
 -- ======================================================================
 
-CREATE TABLE tutoring_sheet (
+CREATE TABLE if not exists tutoring_sheet (
     session_id   INT,
     session_date DATE,
     room         VARCHAR(10),
@@ -123,7 +123,7 @@ INSERT INTO tutoring_1nf VALUES (106, '2026-09-22', 'LIB 114', 501, 'Maya Chen',
 -- counts all the inserts into the table. Then takes the student name and counts as sessions
 -- groups by student name and orders by that
 SELECT * from tutoring_1nf;
-SELECT student_name, count (*) AS sessions
+SELECT student_name, count(*) AS sessions
 FROM tutoring_1nf
 GROUP BY student_name
 ORDER BY student_name;
